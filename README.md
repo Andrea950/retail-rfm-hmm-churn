@@ -2,7 +2,7 @@
 
 ## Overview
 
-<img src="crm.jpeg" width="270" align="left" style="margin-right: 20px" />
+<img src="crm.webp" width="300" align="left" style="margin-right: 20px" />
 
 **Not all customers are equal, and not all of them stay.** Knowing how different groups of customers actually buy is the foundation of an effective CRM, since it makes targeted initiatives possible. Spotting customers at risk of leaving before they are gone is crucial, but churn may not have an explicit definition. This project turns retailer's invoices into insight in two steps: RFM analysis to segment customers, and Hidden Markov Models to detect churn when no label is available.
 
