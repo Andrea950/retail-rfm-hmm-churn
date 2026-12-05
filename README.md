@@ -2,7 +2,7 @@
 
 ## Overview
 
-<img src="crm.webp" width="300" align="left" style="margin-right: 20px" />
+<img src="images/crm.webp" width="300" align="left" style="margin-right: 20px" />
 
 **Not all customers are equal, and not all of them stay.** Knowing how different groups of customers actually buy is the foundation of an effective CRM, since it makes targeted initiatives possible. Spotting customers at risk of leaving before they are gone is crucial, but churn may not have an explicit definition. This project turns retailer's invoices into insight in two steps: RFM analysis to segment customers, and Hidden Markov Models to detect churn when no label is available.
 
@@ -59,8 +59,26 @@ _Percentiles of monthly percentage discount, expressed as a share of gross sales
 
 ### RFM customer segmentation
 
-- briefly explain RFM variables and methods
-- show thresholds for RFM variables and the clusters definition according to the levels of RFM
+RFM analysis segments customers along the following three behavioral dimensions so that targeted initiatives can be designed for each segment:
+
+- **Recency (R):** time elapsed since the customer's last purchase, measured from a reference date **set to the last one in the dataset (31-12-2021)**. It is Low for customers who last came a week or more before, Medium for about half a week before, and High for at most the day before.
+- **Frequency (F):** number of distinct tickets associated with each customer. It is Low for customers buying less than once a week, Medium once a week on average, and High twice a week or more.
+- **Monetary (M):** `gross_sales` were preferred to net sales to better represent the willingness to pay of each customer. 
+
+<div align="center">
+
+| Variable      | p10 | p20 | p30   | p40   | p50 | p60   | p70   | p80   | p90 |
+|:--------------|:---:|:---:|:-----:|:-----:|:---:|:-----:|:-----:|:-----:|:---:|
+| **Recency (days)**   |0   |0  |0     |1   |2   |3   |7     |9    |13  |
+| **Frequency (times)** |16   |30   |42   |52     |64   |78    |96   |121     |167  |
+| **Monetary (€)**  |493   |965   |1475   |1972     |2517  |3165     |3940     |4977   |6704   |
+
+_Percentile distribution of Recency, Frequency and Monetary across customers to derive the appropriate thresholds for Low, Medium, High levels_
+
+</div>
+
+The previously defined levels for R, F, M, variables allow to conceptualize some customer clusters (illustrated in the table below) based on the combination of them. In this study, Recency and Frequency were assigned a higher importance.
+<div align="center">
 
 | Cluster              | Recency (R)                  | Frequency (F)                | Monetary (M)                 |
 |:---------------------|:----------------------------:|:----------------------------:|:----------------------------:|
@@ -74,8 +92,33 @@ _Percentiles of monthly percentage discount, expressed as a share of gross sales
 | **About to Sleep**   | L<br>L<br>L                  | L<br>M<br>L                  | M<br>M<br>H                  |
 | **Bad**              | M<br>L<br>L                  | L<br>M<br>L                  | L<br>L<br>L                  |
 
-- show and discuss single buyers
-- show and discuss clusters report (incidence of PL)
+_Customer clusters based on the combination of R, F, M variable levels_
+
+</div>
+
+Before applying RFM, **116 single buyers** were identified and set apart. Since they have only one purchase, no inter-purchase time can be computed, so they cannot be meaningfully described by the RFM variables and are excluded from the segmentation.
+- Concentrated in February and mainly July and December, which suggests they **may be vacationers or customers from outside the area**.
+- No pattern emerges by store type, and **no e-commerce single buyers** were found, which would otherwise have signaled retention issues on this minor channel.
+
+<div align="center">
+
+| Month    | Share of single buyers (%) | Average gross sales (€) |
+|:--------:|:--------------------------:|:-----------------------:|
+| February | 4.3                         | 32.7                      |
+| July     | 19.8                         | 57.0                      |
+| December | 75.9                         | 58.8                      |
+
+_Distribution of single buyers by month of their only visit, with average gross sales of each month_
+
+</div>
+
+With single buyers set aside, RFM was applied to the remaining customers. The main evidence on their weight in terms of customer base, gross sales and PL purchases is summarized below.
+
+- **Champions vs Bad:** the two largest segments by share of customers, but with very different weight. Champions generate most of the revenue and show the strongest appreciation for PL products, while Bad contributes marginally.
+- **Opportunity on Bad:** the gap could be narrowed by pushing offers on fresh items, increasing their frequency and monetary value and leveraging the interest they already have in PL products.
+- **Loyal and Cannot Loose:** despite their limited share of the customer base, they remain high on PL, highlighting the role PL can play in customer loyalty.
+
+<div align="center">
 
 | Cluster | Customer % | Gross Sales % | PL Gross % |
 |:--------|----------------:|--------------:|-----------:|
@@ -89,7 +132,9 @@ _Percentiles of monthly percentage discount, expressed as a share of gross sales
 | **New**      | 3.8            | 1.1          | 26.3       |
 | **To Reactivate**     | 1.3            | 1.1          | 25.3       |
 
-- discuss regularity
+_RFM segmentation results and characterization_
+
+</div>
 
 ### Churn detection
 
