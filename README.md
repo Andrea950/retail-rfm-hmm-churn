@@ -20,7 +20,7 @@
 
 > **Data availability.** The dataset used in this project is covered by a non-disclosure agreement and cannot be shared. The repository therefore includes only the methodology, code structure, and aggregated results and visualizations. All outputs are presented so as not to expose any confidential information.
 
-The dataset consists of ticket-level records, where each row is a single purchase made by a customer in a given store of a retailer between Jan 1st and December 31st of the same year. An illustrative sample with fictitious values is shown below.
+The dataset consists of ticket-level records, where each row is a single purchase made by one of 24999 customers in a given store of a retailer between Jan 1st and December 31st of the same year. An illustrative sample with fictitious values is shown below.
 
 | ticket_id | id_customer | date       | store_id | store_type | PL_gross_sales | net_sales | gross_sales | number_items_other | number_item_PL |
 |----------:|------------:|:-----------|---------:|:-----------|---------------:|----------:|------------:|-------------------:|---------------:|
@@ -38,12 +38,22 @@ The following assumptions have been made in order to face the complexity of data
 - **Low sales transactions**: records reporting `gross_sales` < 0.10 have not been removed in absence of additional information about the items in the transaction. In this regard, these transactions accounting for 0.1% of the dataset and holding such a low monetary value are not likely to represent a danger for future algorithm implementation.
 
 An Exploratory Data Analysis (EDA) revealed further anomalies that resulted in data cleaning actions:
-- **Gross sales outliers**: abcd
-- **Discount Outliers**: efgh
+- **Gross sales outliers**: Some values of `gross_sales` persisted beyond the 99th percentile (197€), so a range of thresholds (from 197€ to 4,000€, by 10€) was tested on single-ticket gross sales, counting for each the unique customers associated with tickets above it. All customers with at least one ticket above the derivative stabilization point were removed entirely to keep the RFM classification consistent: 78 customers, which also takes care of outliers in net sales.
 
-(Evaluate to add the plots of the threshold if applicable here)
+<p align="center">
+  <img src="images/customers_thresholds.png" alt="Fig. 1" width="45%">
+  <img src="images/derivative_thresholds.png" alt="Fig. 2" width="45%">
+</p>
 
-(Consider finally if want to report some exploratory plots, such as distribution of gross/net sales, distribution of sales across store types - for which is needed to run the code unfortunately)
+- **Discount Outliers**: To detect excessive discounts, the dataset was aggregated by customer and month, summing sales and discounted amounts, and the percentage discount over total sales was computed for each customer-month. Percentiles from the 95th to the 99th were then evaluated, and discounts above the 99th percentile were reputed unreasonably high. As before, the associated 2,375 unique customers were excluded from the analysis entirely.
+<div align="center">
+
+| p95   | p96   | p97   | p98   | p99   |
+|:-----:|:-----:|:-----:|:-----:|:-----:|
+| 0.468 | 0.502 | 0.548 | 0.628 | 0.843 |
+
+_Percentiles of monthly percentage discount, expressed as a share of gross sales_
+</div>
 
 ## Analysis
 
