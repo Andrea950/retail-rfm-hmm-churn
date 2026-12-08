@@ -55,9 +55,7 @@ An Exploratory Data Analysis (EDA) revealed further anomalies that resulted in d
 _Percentiles of monthly percentage discount, expressed as a share of gross sales_
 </div>
 
-## Analysis
-
-### RFM customer segmentation
+## RFM customer segmentation
 
 RFM analysis segments customers along the following three behavioral dimensions so that targeted initiatives can be designed for each segment:
 
@@ -136,7 +134,84 @@ _RFM segmentation results and characterization_
 
 </div>
 
-### Churn detection
+## Churn detection
+
+The dataset provides no explicit churn label, and no univocal definition can be applied to historical data: a customer who stops buying may simply be in a long pause. Churn is therefore treated as a **latent** condition, inferred from how purchasing behavior evolves over time rather than observed directly.
+
+> A **Hidden Markov Model (HMM)** assumes that, in each month, every customer is in one of a few **unobserved states**, which generate the data we can actually see (here, spending and number of purchases). The model estimates the probability of starting in each state, the **transition matrix** (the probability of moving from one state to another from one month to the next) and the distribution of the observables within each state. Following customers through these states makes it possible to spot those drifting toward low-value behavior before they are actually gone.
+
+The following points synthesize the decisions made to model the phenomenon as a HMM:
+- **Eligible customers:** to track dynamics reliably, only customers with at least nine months of presence in the dataset (first purchase no later than April 2021) and at least six transactions were included, for a final dataset of 20737 unique customers.
+- **Observables:** monthly Log_Monetary, modeled as a Gaussian variable (originally hardly skewed), and Frequency, modeled as a Poisson variable (skewed and discrete).
+- **Number of states:** a model including three states was retained, as it achieved lower AIC and BIC and fostered interpretability by better separating average customers from "bad" ones.
+
+<p align="center">
+  <img src="images/log_monetary.png" alt="Fig. 1" width="45%">
+  <img src="images/frequency.png" alt="Fig. 2" width="45%">
+</p>
+
+### Behavioral states and customer profiles
+
+The three states, interpreted from their estimated profiles, are:
+
+- **State 1 or low-value customers:** low spending and frequency
+- **State 2 or average customers:** moderate spending and frequency
+- **State 3 or top-performing customers:** high spending and frequency
+
+<div align="center">
+<table>
+<tr>
+<td valign="top" align="center">
+<table align="center">
+<tr><th></th><th>State 1</th><th>State 2</th><th>State 3</th></tr>
+<tr><td><b>Initial probabilities</b></td><td align="center">21.6%</td><td align="center">55.8%</td><td align="center">22.7%</td></tr>
+<tr><td><b>From State 1</b></td><td align="center">83.5%</td><td align="center">15.8%</td><td align="center">0.8%</td></tr>
+<tr><td><b>From State 2</b></td><td align="center">5.4%</td><td align="center">91.9%</td><td align="center">2.6%</td></tr>
+<tr><td><b>From State 3</b></td><td align="center">0.6%</td><td align="center">4.7%</td><td align="center">94.7%</td></tr>
+</table>
+<p align="center"><i>Initial state probabilities and transition matrix</i></p>
+</td>
+<td valign="top" align="center">
+<table align="center">
+<tr><th></th><th>Monetary</th><th>Frequency</th></tr>
+<tr><td><b>State 1</b> </td><td align="center">14.75</td><td align="center">1.54</td></tr>
+<tr><td><b>State 2</b> </td><td align="center">176.33</td><td align="center">5.80</td></tr>
+<tr><td><b>State 3</b> </td><td align="center">326.34</td><td align="center">14.98</td></tr>
+</table>
+<p align="center"><i>Average monthly spending (€) and number of transactions of customers in each state</i></p>
+</td>
+</tr>
+</table>
+</div>
+
+- Initial probabilities indicate that most customers start in State 2 (55.8%)
+- Transition matrix reveals high stability across all states, particularly for State 3 (94.7%)
+- Transitions are more common from State 1 to State 2 (15.8% ), or viceversa (5.4%)
+
+Generating the posterior probabilities of belonging to each state over time, customers were grouped into four behaviors:
+
+- **Churners:** the probability of belonging to State 1 increases steadily over time, with July and October as critical periods for the transition to a lower state.
+- **Irregular customers:** fluctuate between States 1 and 2 or States 2 and 3. They often start in the lower states and increasingly move toward State 2, suggesting room to build loyalty.
+- **Regular High:** low probability of State 1 throughout the year, with slight increases at the beginning of the year and in summer that do not signal churn. They have the highest share of PL items in their basket.
+- **Regular Low:** stable probability of State 1, with occasional increases in State 2 at the end of the year. They have the lowest share of PL items.
+
+<!-- Figure/table: customers per behavior and state probabilities over time -->
+
+### Impact of PL on transitions
+
+Using the prior selected HMM, the share of PL items in the basket `PL_perc` was **included as a covariate** of the transition matrix, estimating a transition model for each starting state to see how PL affects the way customers move between states.
+
+- **From State 1:** a higher PL share favors the move to State 2, but reduces the probability of jumping directly to State 3.
+- **From State 2:** a higher PL share increases the chance of staying in State 2 or reaching State 3, and reduces the chance of falling to State 1. Moving `PL_perc` from 0 to 1, the probability of reaching State 3 rises by a few points, while the downgrade to State 1 drops by about 10 points, in favor of stability in State 2.
+- **From State 3:** a higher PL share favors either stability or a move to a lower state.
+
+<!-- Table/figure: estimated transition probabilities as PL_perc varies -->
+
+### Takeaways
+
+- **Monitor critical periods:** July and October concentrate the transitions toward lower states, and deserve attention to understand and prevent churn peaks.
+- **Focus on Irregular customers:** studying them can identify those with loyalty potential, so that targeted actions can stabilize their behavior.
+- **PL as a stabilizing lever:** among low and average customers, a higher PL share is associated with moving up or staying put rather than dropping, making PL a candidate lever for retention.
 
 ## Key Findings
 
