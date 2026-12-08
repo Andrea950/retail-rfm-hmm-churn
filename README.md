@@ -2,11 +2,11 @@
 
 ## Overview
 
-<img src="images/crm.webp" width="300" align="left" style="margin-right: 20px" />
+<img src="images/crm.webp" width="500" align="left" style="margin-right: 20px" />
 
-**Not all customers are equal, and not all of them stay.** Knowing how different groups of customers actually buy is the foundation of an effective CRM, since it makes targeted initiatives possible. Spotting customers at risk of leaving before they are gone is crucial, but churn may not have an explicit definition. This project turns retailer's invoices into insight in two steps: RFM analysis to segment customers, and Hidden Markov Models to detect churn when no label is available.
+**Not all customers are equal, and not all of them stay.** Knowing customers'behaviour is the foundation of an effective CRM. Spotting the ones at risk of leaving before they are gone is crucial, but churn may not have an explicit definition. This project turns retailer's invoices into insight through RFM analysis to segment customers, and Hidden Markov Models to study churn.
 
-**Key findings** Add key findings
+**Key findings.** RFM segmentation shows that the **most loyal segments** (Champions, Loyal, Cannot Loose) are also those with the **highest share of private labels** in their basket. The HMM-based churn analysis adds that, among low and average customers, a higher PL share is associated with **moving up or staying put rather than dropping**, making PL a candidate lever for retention.
 
 <br clear="left"/>
 
@@ -114,7 +114,7 @@ With single buyers set aside, RFM was applied to the remaining customers. The ma
 
 - **Champions vs Bad:** the two largest segments by share of customers, but with very different weight. Champions generate most of the revenue and show the strongest appreciation for PL products, while Bad contributes marginally.
 - **Opportunity on Bad:** the gap could be narrowed by pushing offers on fresh items, increasing their frequency and monetary value and leveraging the interest they already have in PL products.
-- **Loyal and Cannot Loose:** despite their limited share of the customer base, they remain high on PL, highlighting the role PL can play in customer loyalty.
+- **Loyal and Cannot Loose:** despite their limited share of the customer base, they **remain high on PL**, highlighting the role PL can play in customer loyalty.
 
 <div align="center">
 
@@ -146,8 +146,10 @@ The following points synthesize the decisions made to model the phenomenon as a 
 - **Number of states:** a model including three states was retained, as it achieved lower AIC and BIC and fostered interpretability by better separating average customers from "bad" ones.
 
 <p align="center">
-  <img src="images/log_monetary.png" alt="Fig. 1" width="45%">
-  <img src="images/frequency.png" alt="Fig. 2" width="45%">
+  <img src="images/log_monetary.png" alt="Fig. 1" width="38%">
+  <img src="images/frequency.png" alt="Fig. 2" width="52%">
+  <br>
+  <i>Distributions of log_monetary (left) and frequency (right) by month</i>
 </p>
 
 ### Behavioral states and customer profiles
@@ -190,29 +192,32 @@ The three states, interpreted from their estimated profiles, are:
 
 Generating the posterior probabilities of belonging to each state over time, customers were grouped into four behaviors:
 
-- **Churners:** the probability of belonging to State 1 increases steadily over time, with July and October as critical periods for the transition to a lower state.
-- **Irregular customers:** fluctuate between States 1 and 2 or States 2 and 3. They often start in the lower states and increasingly move toward State 2, suggesting room to build loyalty.
-- **Regular High:** low probability of State 1 throughout the year, with slight increases at the beginning of the year and in summer that do not signal churn. They have the highest share of PL items in their basket.
-- **Regular Low:** stable probability of State 1, with occasional increases in State 2 at the end of the year. They have the lowest share of PL items.
-
-<!-- Figure/table: customers per behavior and state probabilities over time -->
+- **Churners:** the probability of belonging to State 1 increases steadily over time, with July and October as critical periods for the transition to a lower state (1393 customers)
+- **Irregular customers:** fluctuate between States 1 and 2 or States 2 and 3. They often start in the lower states and increasingly move toward State 2, suggesting **room to build loyalty** (2021 customers)
+- **Regular High:** low probability of State 1 throughout the year, with slight increases at the beginning of the year and in summer that do not signal churn. They have the **highest share of PL items in their basket** (15235 customers)
+- **Regular Low:** stable probability of State 1, with occasional increases in State 2 at the end of the year. They have the **lowest share of PL items** (2089 customers)
 
 ### Impact of PL on transitions
 
 Using the prior selected HMM, the share of PL items in the basket `PL_perc` was **included as a covariate** of the transition matrix, estimating a transition model for each starting state to see how PL affects the way customers move between states.
 
-- **From State 1:** a higher PL share favors the move to State 2, but reduces the probability of jumping directly to State 3.
-- **From State 2:** a higher PL share increases the chance of staying in State 2 or reaching State 3, and reduces the chance of falling to State 1. Moving `PL_perc` from 0 to 1, the probability of reaching State 3 rises by a few points, while the downgrade to State 1 drops by about 10 points, in favor of stability in State 2.
-- **From State 3:** a higher PL share favors either stability or a move to a lower state.
+<p align="center">
+  <img src="images/PL_transition.png" alt="Fig. 1" width="50%">
+</p>
 
-<!-- Table/figure: estimated transition probabilities as PL_perc varies -->
-
-### Takeaways
-
-- **Monitor critical periods:** July and October concentrate the transitions toward lower states, and deserve attention to understand and prevent churn peaks.
-- **Focus on Irregular customers:** studying them can identify those with loyalty potential, so that targeted actions can stabilize their behavior.
-- **PL as a stabilizing lever:** among low and average customers, a higher PL share is associated with moving up or staying put rather than dropping, making PL a candidate lever for retention.
+- **From State 1:** a higher `PL_perc` favors the move to State 2, but reduces the probability of jumping directly to State 3
+- **From State 2:** a higher `PL_perc` increases the chance of staying in State 2 or reaching State 3, and reduces the chance of falling to State 1. Moving `PL_perc` from 0 to 1, the probability of reaching State 3 rises by a few points, while the downgrade to State 1 drops by about 10 points, in favor of **stability in State 2**
+- **From State 3:** a higher `PL_perc` favors either stability or a move to a lower state
 
 ## Key Findings
 
+- **Loyalty and PL correlation:** RFM segmentation process effectively highlights the association between most loyal classes (Champions, Loyal, Cannot Loose) and PL percentage over their basket
+- **Largest opportunity:** Bad customers are still numerous and their PL share is not far from the highest value, so encouraging them to visit the retailer more often could substantially raise the overall value brought by customers
+- **Focus on Irregular customers:** studying them can identify those with loyalty potential, so that targeted actions can stabilize their behavior.
+- **PL as a stabilizing lever:** among low and average customers, a higher PL share is associated with moving up or staying put rather than dropping, making PL a candidate lever for retention
+
 ## Limitations and Next Steps
+
+- **Missing demographics:** the dataset contains no demographic variables on customers, which could help define subgroups, uncover subtler patterns, justify and prioritize managerial actions
+- **Limited time frame:** a multi-year horizon would strengthen the reliability of the models and the precision of the insights
+- **Dataset-dependent HMM rules:** the rules used to set up the HMM and define the groups emerged from posterior probabilities are depend on the dataset. Studying different datasets and customer bases could lead to a more general set of practices
